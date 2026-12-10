@@ -1,0 +1,8 @@
+# Editor
+*~
+*.swp
+*.swo
+
+# Generated tags files
+tags
+

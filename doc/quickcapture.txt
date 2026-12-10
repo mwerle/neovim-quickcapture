@@ -1,0 +1,141 @@
+*quickcapture.txt*  Capture Ex and shell command output into a scratch split
+
+Author:  Michael WERLE
+License: See LICENSE file
+
+==============================================================================
+CONTENTS                                               *quickcapture-contents*
+
+    1. Introduction ................................. |quickcapture-intro|
+    2. Requirements ................................. |quickcapture-requirements|
+    3. Setup & Configuration ........................ |quickcapture-setup|
+    4. Commands ..................................... |quickcapture-commands|
+    5. Mappings ..................................... |quickcapture-mappings|
+    6. Lua API ...................................... |quickcapture-api|
+    7. Health Check ................................. |quickcapture-health|
+
+==============================================================================
+1. INTRODUCTION                                           *quickcapture-intro*
+
+*quickcapture.nvim* is a lightweight Neovim plugin that captures Ex command
+outputs (preserving rich UI highlight colors) and shell command outputs into
+a reusable, mouse-selectable bottom split.
+
+It is designed especially for GUI frontends like Neovim-Qt and Neovide, where
+Neovim's built-in message pager cannot be highlighted with the mouse.
+
+==============================================================================
+2. REQUIREMENTS                                    *quickcapture-requirements*
+
+- Neovim 0.9.0 or newer (required for |vim.ui_attach()| and |nvim_get_hl()|).
+
+==============================================================================
+3. SETUP & CONFIGURATION                                  *quickcapture-setup*
+
+Initialize the plugin in your `init.lua` or `ginit.vim` by calling
+`require("quickcapture").setup()`: >lua
+
+    require("quickcapture").setup({
+      command = "QC",     -- User command name (e.g. :QC map)
+      height = 10,        -- Height of the bottom split
+      focus = true,       -- Jump cursor to top of output split when opened
+      keymaps = {
+        prompt = "<leader>qc", -- Opens ':QC ' prompt
+        toggle = "<leader>qt", -- Toggles the output split
+        last = false,          -- Optional: re-run last Ex command
+      },
+    })
+<
+Set `keymaps = false` to disable all default normal-mode mappings while keeping
+
+|<Plug>| mappings available.
+
+==============================================================================
+4. COMMANDS                                            *quickcapture-commands*
+
+All commands inherit the configured `command` prefix (default `QC`):
+
+                                                                         *:QC*
+:{command} {cmd}        Run {cmd} and display its output in the QuickCapture
+                        scratch split. Default: `:QC`.
+
+                        If {cmd} starts with `!`, it is executed as an
+                        external shell command via |systemlist()| without
+                        hanging on GUI prompts. Otherwise, {cmd} is executed
+                        as a Neovim Ex command with highlight groups
+                        preserved.
+
+                        Examples: >vim
+                            :QC messages
+                            :QC highlight
+                            :QC !ls -la
+<
+                                                                   *:QCToggle*
+:{command}Toggle        Toggle the QuickCapture output window open or closed.
+                        Default: `:QCToggle`.
+
+                                                                     *:QCLast*
+:{command}Last          Re-run the previous Ex command from command-line
+                        history and display its output in QuickCapture.
+                        Default: `:QCLast`.
+==============================================================================
+5. Mappings                                            *quickcapture-mappings*
+
+Default Normal-mode mappings (configurable via `setup()`):
+    `<leader>qc`        Mapped to `<Plug>(QuickCapture)`
+    `<leader>qt`        Mapped to `<Plug>(QuickCaptureToggle)`
+
+Buffer-local mappings inside the `[QuickCapture]` split:
+    `q`                 Close the QuickCapture output window.
+
+Available `<Plug>` mappings:
+                                                        *<Plug>(QuickCapture)*
+`<Plug>(QuickCapture)`
+    Opens the command-line pre-filled with `:{command} `.
+
+                                                  *<Plug>(QuickCaptureToggle)*
+`<Plug>(QuickCaptureToggle)`
+    Toggles the visibility of the QuickCapture bottom split window.
+
+                                                    *<Plug>(QuickCaptureLast)*
+`<Plug>(QuickCaptureLast)`
+    Re-runs the most recent Ex command from command-line history into the
+    QuickCapture split.
+
+==============================================================================
+6. LUA API                                                  *quickcapture-api*
+
+                                                        *quickcapture.setup()*
+quickcapture.setup({opts})
+    Configure and initialize `quickcapture.nvim`. Registers the user command
+    and default keymaps.
+
+                                                          *quickcapture.run()*
+quickcapture.run({cmd})
+    Execute {cmd} (Ex command or `!shell` command) and display the captured
+    output in the scratch split.
+
+                                                       *quickcapture.prompt()*
+quickcapture.prompt()
+    Populate the command-line with `:{command} `.
+
+                                                       *quickcapture.toggle()*
+quickcapture.toggle()
+    Open or close the `[QuickCapture]` split window.
+
+                                                     *quickcapture.run_last()*
+quickcapture.run_last()
+    Re-run the last Ex command from `:` history in QuickCapture.
+
+==============================================================================
+7. HEALTH CHECK                                          *quickcapture-health*
+
+Run `:checkhealth quickcapture` to verify:
+- Neovim version compatibility (>= 0.9.0)
+- `setup()` initialization and user command registration
+- Normal-mode keymap bindings
+- System clipboard availability
+
+==============================================================================
+vim:tw=78:ts=8:ft=help:norl:
+
