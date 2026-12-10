@@ -34,7 +34,7 @@ require("quickcapture").setup()
 
 ```lua
 MiniDeps.later(function()
-    MiniDeps.add({ source = "mwerle/quickcapture.nvim" })
+    MiniDeps.add({ source = "mwerle/neovim-quickcapture" })
     require("quickcapture").setup()
 end)
 ```
@@ -43,7 +43,7 @@ end)
 
 ```lua
 {
-  "mwerle/quickcapture.nvim",
+  "mwerle/neovim-quickcapture",
   opts = {}, -- Calls require("quickcapture").setup()
 }
 ```
@@ -54,7 +54,7 @@ Clone into `~/.local/share/nvim/site/pack/plugins/opt/quickcapture.nvim`, then
 load on demand (for example, inside `ginit.vim` so it only loads in `nvim-qt`):
 
 ```vim
-packadd quickcapture.nvim
+packadd neovim-quickcapture
 lua require("quickcapture").setup()
 ```
 
